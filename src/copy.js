@@ -1,6 +1,7 @@
 const gh = 'https://github.com/mymona-muhisen/'
 export const EMAIL = 'mymonamh2004@gmail.com'
 export const LINKS = { contractCode: gh + 'that-alahd', marsad: gh + 'Marsad', hobka: 'https://stories.hobka.workers.dev/', contractVideo: 'https://youtu.be/5tygPeZeXeM', github: 'https://github.com/mymona-muhisen', linkedin: 'https://www.linkedin.com/in/mymona-muhisen-812384263' }
+export const CV = { ar: 'Mymona_Muhisen_CV_Arabic.pdf', en: 'Mymona_Muhisen_CV.pdf' }
 export const COPY = {
   ar: {
     title: 'ميمونة حسن محيسن', other: 'English', otherLang: 'en', all: 'كل المشاريع', unmute: 'شغّل الصوت', mute: 'اطفي الصوت',
@@ -10,15 +11,14 @@ export const COPY = {
     nameP: 'نون من غير نقطتها مو نون. بهالدقة ببني واجهات عربية، من اليمين لليسار من أول سطر.',
     cH: 'ذات العهد',
     cP: 'منصة عقود إلكترونية للسوق السورية: قوالب جاهزة، ومحرر ينبّه على البنود، ومسار من المسودة إلى الدفع ثم التوقيع. الواجهة الأمامية كلها شغلي، ضمن فريق من شخصين.',
-    check: 'افحص البنود', seal: 'اختم العقد', again: 'اختمه من جديد', code: 'الكود', video: 'فيديو توضيحي',
-    warn: 'البند 3 بيسمح لطرف واحد ينهي العقد من دون إشعار.', sealed: 'انختم العقد.',
+    code: 'GitHub', video: 'فيديو توضيحي', cv: 'نزّل السيرة الذاتية',
+    checking: 'عم يفحص البنود…', warn: 'البند 3 بيسمح لطرف واحد ينهي العقد من دون إشعار.', fixed: 'تعدّل البند 3: صار الإشعار قبل 30 يوم.', sealed: 'البنود سليمة، وانختم العقد.',
     mH: 'مرصد',
     mP: 'منصة سورية للإبلاغ عن حوادث المرور ومتابعة مطالبات التأمين. مشروع فردي، بنيته باستخدام أدوات الذكاء الاصطناعي.',
-    next: 'تابع البلاغ', restart: 'من الأول',
     steps: [['البلاغ', 'صار حادث، والمواطن بيبلّغ عنه من المنصة.'], ['القرار', 'بيصدر قرار المسؤولية بتقرير PDF موقّع، ورمز QR للتحقق منه.'], ['المطالبة', 'بعد 72 ساعة للاعتراض، بتنفتح مطالبة التأمين.'], ['التسوية', 'بتنتهي المطالبة بتسوية، وبيتسكّر الملف.']],
     hH: 'حبكة',
     hP: 'موقع طلبات بلغتين لقصص أطفال بطلها الطفل نفسه: الأهل بيختاروا القيمة، وحبكة بتكتب الحكاية. مشروع فردي، بنيته باستخدام أدوات الذكاء الاصطناعي.',
-    heroLabel: 'اسم البطل', heroName: 'بطلنا الصغير', valueLabel: 'قيمة الحكاية', site: 'افتح الموقع',
+    heroName: 'بطلنا الصغير', valueLabel: 'قيمة الحكاية', site: 'افتح الموقع',
     stories: [
       { value: 'النوم بهدوء', title: ['{name}', 'والقمر السهران'], line: ['كل البيوت نامت،', 'والقمر ضل سهران', 'ليحرس الأحلام.'] },
       { value: 'الشجاعة', title: ['{name}', 'وقلعة الغيم'], line: ['الطريق طويل،', 'بس القلعة بتلمع', 'من بعيد.'] },
@@ -27,12 +27,11 @@ export const COPY = {
     eH: 'والنقطة رجعت لمكانها', eP: 'عندك فكرة بدها واجهة؟', mail: 'ابعت إيميل', more: 'باقي المشاريع', seen: 'إلهم مشاهد فوق:',
     wH: 'NextHIS',
     wP: 'نظام إدارة مشفى متكامل، لمشافي سورية لسا بتشتغل على الورق. بيجمع ملف المريض والمواعيد والإسعاف والمختبر والفواتير بمكان واحد. مشروع تخرجي في جامعة الشام الخاصة، قيد العمل ضمن فريق من 5، وشغلي فيه الواجهة الأمامية.',
-    note: 'جرّب الإملاء: الطبيب بيحكي، والنظام بيكتب.', noteEmpty: 'الملاحظة بتنكتب هون', noteText: 'سعال منذ ثلاثة أيام، من دون حرارة. مراجعة بعد أسبوع.',
+    note: 'الإملاء: الطبيب بيحكي، والنظام بيكتب.', noteEmpty: 'الملاحظة بتنكتب هون', noteText: 'سعال منذ ثلاثة أيام، من دون حرارة. مراجعة بعد أسبوع.',
     noteState: { idle: 'مثال للعرض، ما بيسجّل صوتك.', rec: 'عم يسمع ويكتب…', draft: 'مسودة، ما بتنحفظ قبل موافقة الطبيب.', ok: 'انحفظت بملف المريض.' },
-    noteDo: { idle: 'ابدأ الإملاء', rec: 'خلّص الإملاء', draft: 'اعتمد الملاحظة', ok: 'ملاحظة جديدة' },
     paper: { title: 'عقد إيجار', sample: 'عقد تجريبي للعرض', clauses: [
       ['1. مدة العقد سنة واحدة تبدأ من', 'تاريخ التوقيع.'], ['2. تُدفع الأجرة في مطلع كل شهر.'],
-      ['3. يحق للمؤجّر إنهاء العقد في أي', 'وقت من دون إشعار.'], ['4. يُحلّ أي خلاف بالتراضي أولاً.']], sign: 'الختم' },
+      ['3. يحق للمؤجّر إنهاء العقد في أي', 'وقت من دون إشعار.'], ['4. يُحلّ أي خلاف بالتراضي أولاً.']], fixed: ['3. يحق للمؤجّر إنهاء العقد بعد', 'إشعار قبل 30 يوماً.'], sign: 'الختم' },
   },
   en: {
     title: 'Mymona Hasan Muhisen', other: 'العربية', otherLang: 'ar', all: 'All projects', unmute: 'Turn sound on', mute: 'Turn sound off',
@@ -42,15 +41,14 @@ export const COPY = {
     nameP: 'Take the dot off the noon in my name and it stops being a noon. I build Arabic interfaces with that care, right to left from the first line.',
     cH: 'That Al Ahed',
     cP: 'An e-contracts platform for the Syrian market: ready templates, an editor that warns about risky clauses, and a path from draft to payment to signature. I built the whole frontend, in a team of two.',
-    check: 'Check the clauses', seal: 'Seal the contract', again: 'Seal it again', code: 'Code', video: 'Demo video',
-    warn: 'Clause 3 lets one side end the contract without notice.', sealed: 'Contract sealed.',
+    code: 'GitHub', video: 'Demo video', cv: 'Download my CV',
+    checking: 'Checking the clauses…', warn: 'Clause 3 lets one side end the contract without notice.', fixed: 'Clause 3 now asks for 30 days’ notice.', sealed: 'The clauses are fine, and the contract is sealed.',
     mH: 'Marsad',
     mP: 'A Syrian platform for reporting traffic accidents and following insurance claims. A solo project, built with AI coding tools.',
-    next: 'Follow the report', restart: 'Start over',
     steps: [['Report', 'There’s been an accident, and a citizen reports it on the platform.'], ['Decision', 'The liability decision comes out as a signed PDF, with a QR code to verify it.'], ['Claim', 'After 72 hours for objections, the insurance claim opens.'], ['Settlement', 'The claim ends in a settlement and the file is closed.']],
     hH: 'Hobka',
     hP: 'A bilingual order site for children’s stories where the child is the hero: parents pick a value and Hobka writes the tale. A solo project, built with AI coding tools.',
-    heroLabel: 'Hero’s name', heroName: 'Our little hero', valueLabel: 'Story value', site: 'Open the site',
+    heroName: 'Our little hero', valueLabel: 'Story value', site: 'Open the site',
     stories: [
       { value: 'Calm sleep', title: ['{name}', 'and the late moon'], line: ['Every house was asleep,', 'but the moon stayed up', 'to guard the dreams.'] },
       { value: 'Courage', title: ['{name}', 'and the cloud castle'], line: ['The road was long,', 'but the castle shone', 'from far away.'] },
@@ -59,11 +57,10 @@ export const COPY = {
     eH: 'And the dot is home', eP: 'Have an idea that needs an interface?', mail: 'Send an email', more: 'More projects', seen: 'With scenes above:',
     wH: 'NextHIS',
     wP: 'A complete hospital management system for Syrian hospitals that still run on paper. It keeps patient files, appointments, emergency, lab and billing in one place. My graduation project at Al-Sham Private University, in progress in a team of 5, where I work on the frontend.',
-    note: 'Try the dictation: the doctor talks, the system writes.', noteEmpty: 'The note appears here', noteText: 'Cough for three days, no fever. Follow-up in one week.',
+    note: 'Dictation: the doctor talks, the system writes.', noteEmpty: 'The note appears here', noteText: 'Cough for three days, no fever. Follow-up in one week.',
     noteState: { idle: 'A demo. It does not record your voice.', rec: 'Listening and writing…', draft: 'A draft. Nothing is saved until the doctor approves.', ok: 'Saved to the patient’s file.' },
-    noteDo: { idle: 'Start dictating', rec: 'Finish dictating', draft: 'Approve the note', ok: 'New note' },
     paper: { title: 'Rental contract', sample: 'Sample contract for display', clauses: [
       ['1. The term is one year, starting', 'on the date of signature.'], ['2. Rent is paid at the start of', 'each month.'],
-      ['3. The landlord may end the contract', 'at any time without notice.'], ['4. Disputes are first settled amicably.']], sign: 'Seal' },
+      ['3. The landlord may end the contract', 'at any time without notice.'], ['4. Disputes are first settled amicably.']], fixed: ['3. The landlord may end the contract', 'with 30 days’ notice.'], sign: 'Seal' },
   },
 }

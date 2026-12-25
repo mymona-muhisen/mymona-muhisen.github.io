@@ -1,10 +1,10 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/baloo-bhaijaan-2/800.css'
 import '@fontsource/readex-pro/400.css'
 import '@fontsource/readex-pro/600.css'
 import './style.css'
-import { COPY, EMAIL, LINKS } from './copy'
+import { COPY, CV, EMAIL, LINKS } from './copy'
 import projects from './projects.json'
 import { canPlay, play, setSound } from './sound'
 
@@ -15,11 +15,33 @@ const shown = projects.filter(p => !p.hidden)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const Out = ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>
 
+/** Runs [wait, value] pairs one after the other; reduced motion goes straight to the last. Returns the way to undo it. */
+function playThrough(beats, show, reset) {
+  let at = 0
+  const ids = (reduced ? [[0, beats.at(-1)[1]]] : beats).map(([wait, value]) => setTimeout(show, at += wait, value))
+  return () => { ids.forEach(clearTimeout); reset() }
+}
+/** Which project scene is playing (2 to 5): from the moment it fills the window until it has left it. */
+function useRunning(main) {
+  const [run, setRun] = useState(0)
+  useEffect(() => {
+    const look = () => setRun(was => {
+      const boxes = [...main.current.querySelectorAll('.project')].map(s => s.getBoundingClientRect())
+      const now = boxes.findIndex(b => b.top <= 60 && b.bottom >= innerHeight - 60)
+      if (now >= 0) return now + 2
+      const b = boxes[was - 2]
+      return b && b.top < innerHeight && b.bottom > 0 ? was : 0
+    })
+    look(); addEventListener('scroll', look, { passive: true }); addEventListener('resize', look)
+    return () => { removeEventListener('scroll', look); removeEventListener('resize', look) }
+  }, [main])
+  return run
+}
+
 function App() {
   const [lang, setLang] = useState('ar'), [ready, setReady] = useState(false)
-  const [warn, setWarn] = useState(false), [press, setPress] = useState(0), [sealed, setSealed] = useState(false), [step, setStep] = useState(0)
-  const [story, setStory] = useState(0), [hero, setHero] = useState('')
-  const [note, setNote] = useState('idle'), [typed, setTyped] = useState(0), [loud, setLoud] = useState(false)
+  const [phase, setPhase] = useState(0), [step, setStep] = useState(0), [story, setStory] = useState(0), [note, setNote] = useState('idle'), [typed, setTyped] = useState(0)
+  const [loud, setLoud] = useState(false)
   const t = COPY[lang], timeline = useRef([]), main = useRef()
   useEffect(() => {
     const need = ['800 40px "Baloo Bhaijaan 2"', '400 40px "Readex Pro"', '600 40px "Readex Pro"']
@@ -37,24 +59,27 @@ function App() {
   }, [lang, t])
   // The page is drawn after the browser looked for the #part of the address, so go there ourselves.
   useEffect(() => { if (location.hash && ready) document.getElementById(location.hash.slice(1))?.scrollIntoView() }, [ready])
-  const seal = useCallback(() => { setSealed(false); setPress(n => n + 1) }, [])
-  const showWarn = useCallback(() => { setWarn(true); play('warn') }, [])
-  const next = useCallback(() => setStep(s => (s + 1) % 4), [])
-  const turn = useCallback(() => setStory(s => (s + 1) % 3), [])
-  const dictate = useCallback(() => setNote(n => ({ idle: 'rec', rec: 'draft', draft: 'ok', ok: 'rec' })[n]), [])
+  const run = useRunning(main)
+  // Each scene plays by itself when the reader reaches it, stops on its last frame, and starts over on the next visit.
+  useEffect(() => {
+    if (run === 2) return playThrough([[900, 1], [600, 2], [600, 3], [2800, 4], [1700, 5], [900, 6], [700, 7]], n => { setPhase(n); if (n < 6) play(n === 3 ? 'warn' : 'step', { n }) }, () => setPhase(0))
+    if (run === 3) return playThrough([[2800, 1], [3800, 2], [3800, 3]], setStep, () => setStep(0))
+    if (run === 4) return playThrough([[4000, 1], [4800, 2]], setStory, () => setStory(0))
+    if (run === 5) return playThrough([[1100, 'rec']], n => setNote(reduced ? 'ok' : n), () => setNote('idle'))
+  }, [run])
   useEffect(() => {
     if (note !== 'rec') return
     setTyped(0)
-    const id = setInterval(() => setTyped(n => n + 1), reduced ? 15 : 60)
+    const id = setInterval(() => setTyped(n => n + 1), 60)
     return () => clearInterval(id)
   }, [note])
   useEffect(() => { if (note === 'rec' && typed >= t.noteText.length) setNote('draft') }, [note, typed, t])
+  useEffect(() => { if (note !== 'draft') return; const id = setTimeout(() => setNote('ok'), 2600); return () => clearTimeout(id) }, [note])
   useEffect(() => { if (note !== 'idle') play(note === 'ok' ? 'done' : 'mic') }, [note])
-  useEffect(() => { if (note === 'rec' && typed % 2 && !reduced) play('key') }, [note, typed])
+  useEffect(() => { if (note === 'rec' && typed % 2) play('key') }, [note, typed])
   const written = note === 'idle' ? '' : note === 'rec' ? t.noteText.slice(0, typed) : t.noteText
-  const done = useCallback(() => setSealed(true), [])
   return <>
-    <div className="stage" aria-hidden="true">{ready && <Quiet><Suspense fallback={null}><Stage {...{ copy: t, lang, warn, press, step, story, hero: hero.trim(), note, timeline, reduced }} onWarn={showWarn} onSeal={seal} onSealed={done} onStep={next} onStory={turn} onNote={dictate} /></Suspense></Quiet>}</div>
+    <div className="stage" aria-hidden="true">{ready && <Quiet><Suspense fallback={null}><Stage {...{ copy: t, lang, run, phase, sealing: phase >= 6, step, story, note, timeline, reduced }} /></Suspense></Quiet>}</div>
     <header>
       <a href={shown.length ? '#work' : '#contract'}>{t.all}</a>
       <div>
@@ -72,21 +97,19 @@ function App() {
       <section className="name"><div className="pin"><div className="copy"><h2>{t.nameH}</h2><p>{t.nameP}</p></div></div></section>
       <section className="project contract" id="contract"><div className="pin"><div className="copy">
         <h2>{t.cH}</h2><p>{t.cP}</p>
-        <div className="actions"><button className="main" onClick={seal}>{sealed ? t.again : t.seal}</button><button onClick={showWarn}>{t.check}</button></div>
-        <div className="status" role="status">{warn && <p>{t.warn}</p>}{sealed && <p>{t.sealed}</p>}</div>
-        <p className="links"><Out href={LINKS.contractVideo}>{t.video}</Out><Out href={LINKS.contractCode}>{t.code}</Out></p>
+        <p className="status" role="status">{phase === 0 ? '' : phase === 3 ? t.warn : phase === 4 ? t.fixed : phase === 7 ? t.sealed : t.checking}</p>
+        <div className="actions"><Out href={LINKS.contractCode}>{t.code}</Out><Out href={LINKS.contractVideo}>{t.video}</Out></div>
       </div></div></section>
       <section className="project marsad" id="marsad"><div className="pin"><div className="copy">
         <h2>{t.mH}</h2><p>{t.mP}</p>
-        <ol className="steps">{t.steps.map(([name], n) => <li key={n}><button className={n <= step ? 'past' : ''} aria-current={n === step ? 'step' : undefined} onClick={() => setStep(n)}>{name}</button></li>)}</ol>
+        <ol className="steps">{t.steps.map(([name], n) => <li key={n} className={n <= step ? 'past' : ''} aria-current={n === step ? 'step' : undefined}>{name}</li>)}</ol>
         <p className="status" role="status">{t.steps[step][1]}</p>
-        <div className="actions"><button className="main" onClick={next}>{step === 3 ? t.restart : t.next}</button><Out href={LINKS.marsad}>{t.code}</Out></div>
+        <div className="actions"><Out href={LINKS.marsad}>{t.code}</Out></div>
       </div></div></section>
       <section className="project hobka" id="hobka"><div className="pin"><div className="copy">
         <h2>{t.hH}</h2><p>{t.hP}</p>
-        <label className="name-field">{t.heroLabel}<input value={hero} onChange={e => setHero(e.target.value)} maxLength={14} placeholder={t.heroName} autoComplete="off" spellCheck="false" /></label>
-        <div className="values" role="group" aria-label={t.valueLabel}>{t.stories.map((s, n) => <button key={n} aria-pressed={n === story} onClick={() => setStory(n)}>{s.value}</button>)}</div>
-        <p className="sr" role="status">{[...t.stories[story].title, ...t.stories[story].line].join(' ').replace('{name}', hero.trim() || t.heroName)}</p>
+        <ul className="steps values" aria-label={t.valueLabel}>{t.stories.map((s, n) => <li key={n} className={n === story ? 'past' : ''} aria-current={n === story || undefined}>{s.value}</li>)}</ul>
+        <p className="sr" role="status">{[...t.stories[story].title, ...t.stories[story].line].join(' ').replace('{name}', t.heroName)}</p>
         <div className="actions"><Out href={LINKS.hobka}>{t.site}</Out></div>
       </div></div></section>
       <section className="project ward" id="hospital"><div className="pin"><div className="copy">
@@ -94,7 +117,6 @@ function App() {
         <p className="ask">{t.note}</p>
         <div className={'paper ' + note}><span aria-hidden={note === 'rec'}>{note === 'idle' ? t.noteEmpty : written}</span></div>
         <p className="state" role="status">{t.noteState[note]}</p>
-        <div className="actions"><button className="main" onClick={dictate}>{t.noteDo[note]}</button></div>
       </div></div></section>
       {shown.length > 0 && <section className="more" id="work">
         <h2>{t.more}</h2>
@@ -107,7 +129,7 @@ function App() {
       </section>}
       <section className="end"><div className="copy">
         <h2>{t.eH}</h2><p>{t.eP}</p>
-        <div className="actions"><a className="main" href={'mailto:' + EMAIL}>{t.mail}</a><Out href={LINKS.linkedin}>LinkedIn</Out><Out href={LINKS.github}>GitHub</Out></div>
+        <div className="actions"><a className="main" href={'mailto:' + EMAIL}>{t.mail}</a><a href={CV[lang]} download>{t.cv}</a><Out href={LINKS.linkedin}>LinkedIn</Out><Out href={LINKS.github}>GitHub</Out></div>
       </div></section>
     </main>
   </>

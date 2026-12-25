@@ -34,26 +34,16 @@ header a:hover, header button:hover, .actions > *:hover { background: #F4F0FF; }
 .project { height: 240svh; margin-top: 40svh; }
 .project .pin { justify-content: center; }
 .project .copy { width: min(100%, 27rem); }
-.status { min-height: 5.4em; margin-top: 1rem; font-weight: 600; }
+.status { min-height: 3.5em; margin-top: 1rem; font-weight: 600; }
 .marsad :is(h2, p) { color: #fff; }
-.marsad .actions .main { background: #fff; color: var(--purple); }
-.marsad .actions .main:hover { background: #F4F0FF; }
-.marsad .actions > :not(.main) { background: #4D408E; color: #fff; }
-.marsad .actions > :not(.main):hover { background: #5D4FA6; }
 .marsad .status { min-height: 3.5em; margin-top: .8rem; font-weight: 400; }
 .steps { list-style: none; padding: 0; margin-top: 1.4rem; display: grid; grid-template-columns: repeat(4, auto); gap: 6px; }
-.steps button { width: 100%; min-height: 46px; padding: 0 2px; border: 0; border-bottom: 4px solid #5D4FA6; background: none; color: #CFC6F2; font: 400 1rem/1.2 "Readex Pro", sans-serif; text-align: start; cursor: pointer; }
-.steps button:hover { color: #fff; }
+.steps li { padding: .5em 0; border-bottom: 4px solid #5D4FA6; color: #CFC6F2; line-height: 1.2; }
 .steps .past { border-color: var(--pink); }
 .steps [aria-current] { color: #fff; font-weight: 600; }
-.hobka :is(h2, p, label) { color: #fff; }
-.name-field { display: grid; gap: .35rem; margin-top: 1.2rem; font-weight: 600; }
-.name-field input { width: 100%; min-height: 48px; padding: 0 1em; border: 0; border-radius: 12px; background: #fff; color: #5B1638; font: 600 1.05rem/1 "Readex Pro", sans-serif; }
-.name-field input::placeholder { color: #85566B; font-weight: 400; opacity: 1; }
-.values { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .9rem; }
-.values button { min-height: 44px; padding: 0 1em; border: 2px solid #A85A7C; border-radius: 12px; background: none; color: #fff; font: 400 1rem/1 "Readex Pro", sans-serif; cursor: pointer; }
-.values button:hover { border-color: #fff; }
-.values [aria-pressed="true"] { background: var(--pink); border-color: var(--pink); color: #3D0C25; font-weight: 600; }
+.values { grid-template-columns: repeat(3, auto); }
+.values li { border-color: #8A3F61; color: #F0C9DA; }
+.hobka :is(h2, p) { color: #fff; }
 .ward :is(h2, p) { color: #fff; }
 .ward .ask { margin-top: 1.1rem; font-weight: 600; }
 .paper { min-height: 5.1em; margin-top: .5rem; padding: .7em 1em; border-radius: 12px; background: #fff; color: #10403A; line-height: 1.75; }
@@ -61,13 +51,10 @@ header a:hover, header button:hover, .actions > *:hover { background: #F4F0FF; }
 .paper.idle { color: #4B726B; }
 .paper.ok { background: #CFF1E6; }
 .ward .state { margin-top: .5rem; font-size: .95em; }
-.ward .actions { margin-top: .9rem; }
-.ward .actions .main { background: #fff; color: #10403A; }
-.ward .actions .main:hover { background: #E3F6F0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .links { display: flex; gap: 1.4em; }
 .end { min-height: 100svh; margin-top: 40svh; padding: 100px var(--gut) 60px; display: flex; align-items: center; }
-.end .copy { width: min(100%, 31rem); }
+.end .copy { width: min(100%, 36rem); }
 .more { position: relative; pointer-events: auto; min-height: 100svh; margin-top: 40svh; padding: 110px var(--gut) 90px; background: var(--lilac); border-radius: 36px; }
 .seen { margin-top: .4rem; }
 .seen a { display: inline-block; padding: .35rem 0; margin-inline-start: .9em; font-weight: 600; color: var(--purple); }
@@ -85,16 +72,11 @@ header a:hover, header button:hover, .actions > *:hover { background: #F4F0FF; }
   header .sound { width: 46px; padding: 0; justify-content: center; }
   .project .pin { justify-content: flex-end; padding-bottom: 20px; }
   .project .copy { font-size: .95rem; line-height: 1.6; }
-  .status { min-height: 1.7em; margin-top: .7rem; }
+  .status { min-height: 3.2em; margin-top: .7rem; }
   .actions { margin-top: .9rem; }
   .steps { margin-top: .7rem; }
   .ward .ask { margin-top: .6rem; }
   .paper { min-height: 4.7em; padding: .5em .9em; }
-  .ward .actions { margin-top: .5rem; }
-  .name-field { margin-top: .6rem; }
-  .name-field input { min-height: 44px; font-size: 1rem; }
-  .values { margin-top: .6rem; gap: 6px; }
-  .values button { padding: 0 .75em; font-size: .92rem; }
   .marsad .status { min-height: 3.3em; margin-top: .5rem; }
   .marsad .actions { margin-top: .4rem; }
   .more { padding: 96px var(--gut) 56px; border-radius: 28px; }

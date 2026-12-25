@@ -6,7 +6,7 @@ import { LOGO, NAME, letters, emboss, dotGeometry, sheet, paperZ, stampGeometry,
 import { buildCity, STOPS, MARKS } from './city'
 import { MOONS, page, bendLeaf, leafBack, binding, stories, drawPage, paperMaterial } from './book'
 import { RADIUS, MIC, MIC_R, BARS, bar, level, loadHospital } from './ward'
-import { drawPaper, SEAL, CLAUSE } from './paper'
+import { drawPaper, SEAL } from './paper'
 import { play } from './sound'
 
 const { lerp, clamp, damp } = THREE.MathUtils
@@ -44,7 +44,7 @@ function layout(aspect, dir, free, freeMap, freeBook, freeWard) {
   }
 }
 
-export default function Scene({ copy, lang, warn, press, step, story, hero, note, timeline, reduced, onWarn, onSeal, onSealed, onStep, onStory, onNote }) {
+export default function Scene({ copy, lang, run, phase, sealing, step, story, note, timeline, reduced }) {
   const { gl, scene, camera, size, setDpr } = useThree()
   const r = useRef({ sy: null, dir: lang === 'ar' ? 1 : -1, t: 0, pressT: -1, step: 0, from: 0, to: 0, flip: 1, hit: false, sealed: false, slow: 0, light: false }).current
   const logoRef = useRef(), endRef = useRef(), nameRef = useRef(), paper = useRef(), map = useRef(), trail = useRef(), marks = useRef(), eye = useRef(), book = useRef(), pops = useRef(), leaf = useRef(), halo = useRef(), ward = useRef(), turn3 = useRef(), ring = useRef(), dot = useRef(), mark = useRef(), stamp = useRef(), light = useRef(), wall = useRef()
@@ -70,16 +70,16 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     scene.environment = env; scene.environmentIntensity = 0.55
     return () => { env.dispose(); pm.dispose() }
   }, [gl, scene])
-  useEffect(() => { drawPaper(tex.image, copy, lang, warn); tex.dispose(); tex.needsUpdate = true }, [copy, lang, warn, tex])
+  useEffect(() => { drawPaper(tex.image, copy, lang, phase); tex.dispose(); tex.needsUpdate = true }, [copy, lang, phase, tex])
   useEffect(() => {
     tale.tex.forEach((pair, n) => pair.forEach((t, e) => {
       const fresh = !t.image.dataset.drawn; t.image.dataset.drawn = '1'
-      drawPage(t.image, copy.stories[n], hero || copy.heroName, lang, n, e)
+      drawPage(t.image, copy.stories[n], copy.heroName, lang, n, e)
       t.repeat.x = lang === 'ar' ? 1 : -1; t.offset.x = lang === 'ar' ? 0 : 1 // the English book is mirrored, its text is not
       if (fresh) t.dispose(); t.needsUpdate = true
     }))
-  }, [tale, copy, lang, hero])
-  useEffect(() => { if (press) { r.pressT = 0; r.hit = false; r.sealed = false } }, [press, r])
+  }, [tale, copy, lang])
+  useEffect(() => { r.pressT = sealing ? 0 : -1; r.hit = false; r.sealed = false }, [sealing, r])
 
   const tmp = useMemo(() => ({ a: new THREE.Vector3(), b: new THREE.Vector3(), q: new THREE.Quaternion(), e: new THREE.Euler(), c: new THREE.Color() }), [])
 
@@ -101,8 +101,8 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
   }
 
   useFrame((state, dtRaw) => {
-    const dt = Math.min(dtRaw, 0.05), k = reduced ? 1000 : 7
-    r.t += dt
+    const dt = Math.min(dtRaw, 0.05), beat = Math.min(dtRaw, 0.3), k = reduced ? 1000 : 7
+    r.t += dt // `beat` keeps the timed scenes in step with the text on slow devices
     // On a device that stays under about 35 fps, draw fewer pixels.
     if (!r.light && r.t > 2.5 && document.hasFocus()) { r.slow = damp(r.slow, dtRaw > 0.028 ? 1 : 0, 1, dt); if (r.slow > 0.85) { r.light = true; setDpr(1) } }
     r.sy = r.sy === null ? window.scrollY : damp(r.sy, window.scrollY, reduced ? 1000 : 9, dt)
@@ -144,8 +144,8 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     // Pressing the seal
     let P = -1
     if (r.pressT >= 0) {
-      r.pressT += dt / (reduced ? 0.3 : PRESS); P = Math.min(1, r.pressT)
-      if (P >= 0.45 && !r.hit) { r.hit = true; r.sealed = true; onSealed(); play('seal') }
+      r.pressT += beat / (reduced ? 0.3 : PRESS); P = Math.min(1, r.pressT)
+      if (P >= 0.45 && !r.hit) { r.hit = true; r.sealed = true; play('seal') }
       if (P >= 1) r.pressT = -1
     }
     const kick = P > 0.42 && P < 0.7 ? Math.sin(part(0.42, 0.7, P) * Math.PI * 3) * (1 - part(0.42, 0.7, P)) : 0
@@ -161,8 +161,8 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     // The map: English shows the same town mirrored
     const mg = map.current, [mx, my, ms] = L.map
     const before = r.step
-    r.step = Math.abs(step - r.step) < 0.002 || reduced ? step : r.step + Math.sign(step - r.step) * Math.min(Math.abs(step - r.step), dt * (step < r.step ? 3.2 : 1.05))
-    if (r.step === step && before !== step) play('step', { n: step })
+    r.step = Math.abs(step - r.step) < 0.002 || reduced ? step : r.step + Math.sign(step - r.step) * Math.min(Math.abs(step - r.step), beat * (step < r.step ? 3.2 : 1.05))
+    if (r.step === step && before !== step && run === 3) play('step', { n: step })
     mg.position.set(mx, Y[3] + my, 0.4); mg.scale.set(ms * (Math.abs(r.dir) < 0.03 ? 0.03 : r.dir), ms, ms)
     mg.rotation.set(-0.82 - py * 0.05, 0, px * 0.07 + r.dir * 0.12); mg.visible = Math.abs(mg.position.y - camY) < 9; mg.updateMatrixWorld()
     trail.current.children.forEach((c, n) => { const k = ease(part(n, n + 1, r.step)); c.visible = k > 0.001; c.scale.x = Math.max(0.001, k * (n === 1 ? 1.9 : 2.3)) })
@@ -170,8 +170,8 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
 
     // The book
     const bg = book.current, [kx, ky, ks] = L.book, open = i === 4 ? 1 - ease(part(0, 0.3, u)) : i === 3 ? part(0.55, 0.92, u) : 0
-    if (r.flip >= 1 && r.to !== story) { r.from = r.to; r.to = story; r.flip = 0; play('page', { delay: reduced ? 0 : 0.36 }); if (!reduced) play('pop', { delay: 1.4 }) }
-    r.flip = Math.min(1, r.flip + dt / (reduced ? 0.2 : 1.7))
+    if (r.flip >= 1 && r.to !== story) { r.from = r.to; r.to = story; r.flip = 0; if (run === 4) play('page', { delay: reduced ? 0 : 0.36 }); if (run === 4 && !reduced) play('pop', { delay: 1.4 }) }
+    r.flip = Math.min(1, r.flip + beat / (reduced ? 0.2 : 1.7))
     bg.position.set(kx, Y[4] + ky, 0.3); bg.scale.set(ks * (Math.abs(r.dir) < 0.03 ? 0.03 : r.dir), ks, ks)
     bg.rotation.set(-0.8 - py * 0.05, 0, px * 0.06 + r.dir * 0.07); bg.visible = Math.abs(bg.position.y - camY) < 9.5; bg.updateMatrixWorld()
     const fwd = r.to >= r.from, turn = part(0.2, 0.8, r.flip), a = Math.PI * (fwd ? ease(turn) : 1 - ease(turn)), M = tale.mats, T = tale.tex
@@ -234,7 +234,6 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
 
   const cursor = v => () => { document.body.style.cursor = v }
   const hover = { onPointerOver: cursor('pointer'), onPointerOut: cursor('') }
-  const click = f => e => { e.stopPropagation(); f() }
   const Letters = ({ g, m, refer }) => <group ref={refer}>{g.map((x, n) => <mesh key={n} geometry={x} material={m} castShadow receiveShadow />)}</group>
   const parts = useMemo(() => <>
     {Letters({ g: geo.logo, m: mat.purple, refer: logoRef })}
@@ -249,22 +248,21 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     <group ref={paper}>
       <mesh position-z={-0.16} material={mat.folder} castShadow receiveShadow><boxGeometry args={[3.8, 5.2, 0.12]} /></mesh>
       <mesh position-z={-0.07} rotation-z={0.03} geometry={geo.sheet} material={mat.back} receiveShadow />
-      <mesh geometry={geo.sheet} receiveShadow castShadow onClick={e => { if (e.uv.y < CLAUSE.top && e.uv.y > CLAUSE.bottom) click(onWarn)(e) }}
-        onPointerMove={e => cursor(e.uv.y < CLAUSE.top && e.uv.y > CLAUSE.bottom ? 'pointer' : '')()} onPointerOut={cursor('')}>
+      <mesh geometry={geo.sheet} receiveShadow castShadow>
         <meshStandardMaterial map={tex} roughness={0.85} envMapIntensity={0.6} />
       </mesh>
-      <group ref={stamp} scale={0.8} onClick={click(onSeal)} {...hover}>
+      <group ref={stamp} scale={0.8}>
         <mesh geometry={geo.stamp.handle} material={mat.purple} castShadow /><mesh geometry={geo.stamp.base} material={mat.lilac} castShadow />
       </group>
     </group>
-    <group ref={map} onClick={click(onStep)} {...hover}>
+    <group ref={map}>
       <mesh geometry={geo.city.solid} material={mat.city} castShadow receiveShadow />
       <mesh geometry={geo.city.glow} material={mat.glow} />
       <mesh geometry={geo.city.crash} material={mat.city} position={[STOPS[0][0], STOPS[0][1], 0]} castShadow receiveShadow />
       <group ref={trail}>{[0, Math.PI / 2, Math.PI].map((a, n) => <mesh key={n} geometry={geo.leg} material={mat.pink} position={[...STOPS[n], 0]} rotation-z={a} />)}</group>
       <group ref={marks}>{geo.city.marks.map((g, n) => <mesh key={n} geometry={g} material={mat.city} position={[...MARKS[n], 0.08]} castShadow receiveShadow />)}</group>
     </group>
-    <group ref={book} onClick={click(onStory)} {...hover}>
+    <group ref={book}>
       <mesh geometry={tale.binding} material={mat.card} castShadow receiveShadow />
       <mesh geometry={tale.first} material={tale.mats.first} receiveShadow />
       <mesh geometry={tale.second} material={tale.mats.second} receiveShadow />
@@ -274,11 +272,10 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     <group ref={ward}>
       <group ref={turn3} />
       <instancedMesh ref={ring} args={[barGeo, mat.bars, BARS]} frustumCulled={false} raycast={() => null} />
-      <mesh position={[0, 0.5, 0]} onClick={click(onNote)} {...hover}><cylinderGeometry args={[RADIUS, RADIUS, 1.2, 24]} /><meshBasicMaterial colorWrite={false} depthWrite={false} /></mesh>
     </group>
     <mesh ref={halo} material={tale.halo} raycast={() => null}><planeGeometry /></mesh>
     <mesh ref={dot} args={[geo.dot, mat.pink]} castShadow receiveShadow frustumCulled={false} {...hover}
-      onClick={click(() => { const y = window.scrollY, h = timeline.current; const at = n => h.length === END + 1 && y >= h[n][0] - 60 && y <= h[n][1]; if (at(2)) onSeal(); else if (at(3)) onStep(); else if (at(4)) onStory(); else if (at(5)) onNote(); else { const n = h.find(x => x[0] > y + 20); window.scrollTo({ top: n ? n[0] + 4 : 0, behavior: reduced ? 'auto' : 'smooth' }) } })}>
+      onClick={() => { const n = timeline.current.find(x => x[0] > window.scrollY + 20); window.scrollTo({ top: n ? n[0] + 4 : 0, behavior: reduced ? 'auto' : 'smooth' }) }}>
       <mesh ref={mark} geometry={geo.mark} material={mat.mark} position={[0, 0, -0.7]} />
       <mesh ref={eye} material={mat.white} position={[0, -0.56, 0.52]} raycast={() => null}><sphereGeometry args={[1, 32, 24]} /></mesh>
     </mesh>
