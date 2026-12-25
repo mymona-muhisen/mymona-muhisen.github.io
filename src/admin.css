@@ -1,0 +1,30 @@
+* { box-sizing: border-box; margin: 0; }
+body { background: #E8E4F8; color: #2A2158; font: 400 1rem/1.7 "Readex Pro", sans-serif; }
+main { max-width: 56rem; margin: auto; padding: 40px 20px 80px; }
+h1, h2 { font-family: "Baloo Bhaijaan 2", sans-serif; font-weight: 800; color: #4D408E; line-height: 1.2; }
+h1 { font-size: 2.3rem; } h2 { font-size: 1.45rem; }
+.top, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.top { justify-content: space-between; }
+.note { color: #5A4F8C; max-width: 42em; }
+a { color: #4D408E; font-weight: 600; text-underline-offset: .3em; padding: .6rem 0; }
+button { min-height: 44px; padding: 0 1em; border: 0; border-radius: 12px; background: #fff; color: #4D408E; font: 600 1rem/1 "Readex Pro", sans-serif; cursor: pointer; }
+button:hover:not(:disabled) { background: #F4F0FF; }
+button:disabled { opacity: .45; cursor: default; }
+button.main { background: #4D408E; color: #fff; } button.main:hover:not(:disabled) { background: #3D3275; }
+button.del { background: none; color: #9B1C46; }
+:focus-visible { outline: 3px solid #2A2158; outline-offset: 2px; }
+.msg { min-height: 44px; margin: 14px 0; display: flex; align-items: center; gap: 12px; font-weight: 600; }
+.msg.bad, em { color: #9B1C46; }
+ol { list-style: none; padding: 0; margin-bottom: 24px; }
+li { padding: 20px 0; border-top: 2px solid #CFC7EF; }
+li > .row { margin-top: 12px; }
+li p { max-width: 42em; }
+.off > div:first-child { opacity: .6; }
+h2 span { margin-inline-start: .6em; padding: .1em .6em; border-radius: 8px; background: #2A2158; color: #fff; font: 600 .85rem/1.6 "Readex Pro", sans-serif; vertical-align: middle; }
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px 0; }
+.wide { grid-column: 1 / -1; }
+label { display: grid; gap: 4px; font-weight: 600; align-content: start; }
+input, textarea { width: 100%; padding: .65em .8em; border: 2px solid #A99DD8; border-radius: 10px; background: #fff; color: #2A2158; font: 400 1rem/1.6 "Readex Pro", sans-serif; resize: vertical; }
+[aria-invalid="true"] { border-color: #9B1C46; }
+em { font-style: normal; font-weight: 400; }
+@media (max-width: 640px) { form { grid-template-columns: 1fr; } h1 { font-size: 1.9rem; } }
