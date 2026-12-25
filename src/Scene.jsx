@@ -7,6 +7,7 @@ import { buildCity, STOPS, MARKS } from './city'
 import { MOONS, page, bendLeaf, leafBack, binding, stories, drawPage, paperMaterial } from './book'
 import { RADIUS, MIC, MIC_R, BARS, bar, level, loadHospital } from './ward'
 import { drawPaper, SEAL, CLAUSE } from './paper'
+import { play } from './sound'
 
 const { lerp, clamp, damp } = THREE.MathUtils
 const ease = t => t * t * (3 - 2 * t)
@@ -17,12 +18,14 @@ const Y = [0, -10, -20, -30, -40, -50, -60], END = 6
 const BG = ['#E8E4F8', '#4D408E', '#C9BFF0', '#2A2158', '#5B1638', '#0E4640', '#E8E4F8'].map(c => new THREE.Color(c))
 const VIEW = 2 * 12 * Math.tan(THREE.MathUtils.degToRad(17.5))
 const PRESS = 1.5
+// The logo is centred together with its dot.
+const LOGO_END = LOGO.dot[0] + LOGO.dot[2], LOGO_W = LOGO_END + LOGO.size[0] / 2, LOGO_X = (LOGO.size[0] / 2 - LOGO_END) / 2
 
 /** Where each object stands, from the window's shape and the reading direction (1 = Arabic, -1 = English). */
 function layout(aspect, dir, free, freeMap, freeBook, freeWard) {
   const W = VIEW * aspect, tall = aspect < 0.85
-  const logo = Math.min(1.45, W * 0.84 / 5.9), name = Math.min(1.45, W * 0.86 / 5.2)
-  const end = tall ? W * 0.62 / 5.9 : Math.min(0.95, W * 0.36 / 5.9)
+  const logo = Math.min(1.45, W * 0.84 / LOGO_W), name = Math.min(1.45, W * 0.86 / 5.2)
+  const end = tall ? W * 0.62 / LOGO_W : Math.min(0.95, W * 0.36 / LOGO_W)
   // On phones the contract fills whatever is left between the header and the text.
   const top = VIEW / 2 - free[0], room = free[1] - free[0], fit = Math.min(0.86, W * 0.72 / 3.4, room / 5.5)
   const mapTop = VIEW / 2 - freeMap[0], mapRoom = freeMap[1] - freeMap[0]
@@ -34,10 +37,10 @@ function layout(aspect, dir, free, freeMap, freeBook, freeWard) {
     ward: tall ? [0, VIEW / 2 - freeWard[1] + 9.6 * wd, wd] : [-dir * W * 0.215, -2.5 * wd, wd],
     sway, book: tall ? [0, VIEW / 2 - freeBook[1] + 1.1 * bk, bk] : [-dir * W * 0.21, -1.05 * bk, bk],
     map: tall ? [0, mapTop - mapRoom * 0.52, Math.min(W * 0.93 / 6.4, mapRoom / 4)] : [-dir * W * 0.2, 0, Math.min(1.05, W * 0.455 / 6.4)],
-    logo: [-0.6 * logo, tall ? 0.9 : 0.75, logo],
+    logo: [LOGO_X * logo, tall ? 0.9 : 0.75, logo],
     name: [0, tall ? 1 : 0.95, name],
     paper: tall ? [0, top - room / 2, fit] : [-dir * Math.min(W * 0.23, 3.1), 0.05, Math.min(1.12, W * 0.36 / 3.4)],
-    end: tall ? [-0.6 * end, 2.25, end] : [-dir * W * 0.25 - 0.6 * end, 0.3, end],
+    end: tall ? [LOGO_X * end, 2.25, end] : [-dir * W * 0.25 + LOGO_X * end, 0.3, end],
   }
 }
 
@@ -55,7 +58,6 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
       mats: { first: m(0, 0), second: m(0, 1), front: m(0, 1, THREE.FrontSide), back: m(0, 0, THREE.BackSide) },
       halo: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, toneMapped: false }) }
   }, [])
-  if (import.meta.env.DEV) window.__stage = { gl, scene, setDpr, r } // for measuring only, not in the build
   const barGeo = useMemo(bar, []), seat = useMemo(() => new THREE.Object3D(), [])
   const mat = useMemo(() => {
     const m = (color, o) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.35, ...o })
@@ -109,8 +111,16 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     const L = layout(size.width / size.height, r.dir, [70 * unit, (hold.copyTop?.[0] ?? size.height * 0.6) * unit], [90 * unit, (hold.copyTop?.[1] ?? size.height * 0.6) * unit], [80 * unit, (hold.copyTop?.[2] ?? size.height * 0.6) * unit], [76 * unit, (hold.copyTop?.[3] ?? size.height * 0.6) * unit])
     let i = 0, u = 0
     if (hold.length === END + 1) {
-      while (i < END && r.sy >= hold[i + 1][0]) i++
+      // A direct link stops exactly on a section's edge, which the eased scroll only ever approaches.
+      while (i < END && r.sy + 1 >= hold[i + 1][0]) i++
       if (i < END && r.sy > hold[i][1]) u = part(hold[i][1], hold[i + 1][0], r.sy)
+    }
+    // The dot is heard where it touches down, unless a link is rushing past several stops.
+    const at = i + u, was = r.at ?? at; r.at = at
+    if (at !== was && Math.abs(window.scrollY - r.sy) < size.height * 1.2) {
+      const crossed = x => (was < x) !== (at < x)
+      if (crossed(i + 0.35)) play('bounce')
+      for (const n of [i, i + 1]) if (n && crossed(n - 0.12)) play(n === 4 || n === 5 ? 'float' : 'bounce') // the moon and the microphone hang in the air
     }
     const j = Math.min(END, i + 1), over = i === END ? (r.sy - hold[END][0]) / size.height * VIEW : 0
     const camY = lerp(Y[i], Y[j], ease(u)) - over
@@ -135,7 +145,7 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
     let P = -1
     if (r.pressT >= 0) {
       r.pressT += dt / (reduced ? 0.3 : PRESS); P = Math.min(1, r.pressT)
-      if (P >= 0.45 && !r.hit) { r.hit = true; r.sealed = true; onSealed() }
+      if (P >= 0.45 && !r.hit) { r.hit = true; r.sealed = true; onSealed(); play('seal') }
       if (P >= 1) r.pressT = -1
     }
     const kick = P > 0.42 && P < 0.7 ? Math.sin(part(0.42, 0.7, P) * Math.PI * 3) * (1 - part(0.42, 0.7, P)) : 0
@@ -150,7 +160,9 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
 
     // The map: English shows the same town mirrored
     const mg = map.current, [mx, my, ms] = L.map
+    const before = r.step
     r.step = Math.abs(step - r.step) < 0.002 || reduced ? step : r.step + Math.sign(step - r.step) * Math.min(Math.abs(step - r.step), dt * (step < r.step ? 3.2 : 1.05))
+    if (r.step === step && before !== step) play('step', { n: step })
     mg.position.set(mx, Y[3] + my, 0.4); mg.scale.set(ms * (Math.abs(r.dir) < 0.03 ? 0.03 : r.dir), ms, ms)
     mg.rotation.set(-0.82 - py * 0.05, 0, px * 0.07 + r.dir * 0.12); mg.visible = Math.abs(mg.position.y - camY) < 9; mg.updateMatrixWorld()
     trail.current.children.forEach((c, n) => { const k = ease(part(n, n + 1, r.step)); c.visible = k > 0.001; c.scale.x = Math.max(0.001, k * (n === 1 ? 1.9 : 2.3)) })
@@ -158,7 +170,7 @@ export default function Scene({ copy, lang, warn, press, step, story, hero, note
 
     // The book
     const bg = book.current, [kx, ky, ks] = L.book, open = i === 4 ? 1 - ease(part(0, 0.3, u)) : i === 3 ? part(0.55, 0.92, u) : 0
-    if (r.flip >= 1 && r.to !== story) { r.from = r.to; r.to = story; r.flip = 0 }
+    if (r.flip >= 1 && r.to !== story) { r.from = r.to; r.to = story; r.flip = 0; play('page', { delay: reduced ? 0 : 0.36 }); if (!reduced) play('pop', { delay: 1.4 }) }
     r.flip = Math.min(1, r.flip + dt / (reduced ? 0.2 : 1.7))
     bg.position.set(kx, Y[4] + ky, 0.3); bg.scale.set(ks * (Math.abs(r.dir) < 0.03 ? 0.03 : r.dir), ks, ks)
     bg.rotation.set(-0.8 - py * 0.05, 0, px * 0.06 + r.dir * 0.07); bg.visible = Math.abs(bg.position.y - camY) < 9.5; bg.updateMatrixWorld()

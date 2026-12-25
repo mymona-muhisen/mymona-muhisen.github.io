@@ -6,6 +6,7 @@ import '@fontsource/readex-pro/600.css'
 import './style.css'
 import { COPY, EMAIL, LINKS } from './copy'
 import projects from './projects.json'
+import { canPlay, play, setSound } from './sound'
 
 const Stage = lazy(() => import('./Stage'))
 // Without WebGL the page still reads as a normal page.
@@ -18,7 +19,7 @@ function App() {
   const [lang, setLang] = useState('ar'), [ready, setReady] = useState(false)
   const [warn, setWarn] = useState(false), [press, setPress] = useState(0), [sealed, setSealed] = useState(false), [step, setStep] = useState(0)
   const [story, setStory] = useState(0), [hero, setHero] = useState('')
-  const [note, setNote] = useState('idle'), [typed, setTyped] = useState(0)
+  const [note, setNote] = useState('idle'), [typed, setTyped] = useState(0), [loud, setLoud] = useState(false)
   const t = COPY[lang], timeline = useRef([]), main = useRef()
   useEffect(() => {
     const need = ['800 40px "Baloo Bhaijaan 2"', '400 40px "Readex Pro"', '600 40px "Readex Pro"']
@@ -37,7 +38,7 @@ function App() {
   // The page is drawn after the browser looked for the #part of the address, so go there ourselves.
   useEffect(() => { if (location.hash && ready) document.getElementById(location.hash.slice(1))?.scrollIntoView() }, [ready])
   const seal = useCallback(() => { setSealed(false); setPress(n => n + 1) }, [])
-  const showWarn = useCallback(() => setWarn(true), [])
+  const showWarn = useCallback(() => { setWarn(true); play('warn') }, [])
   const next = useCallback(() => setStep(s => (s + 1) % 4), [])
   const turn = useCallback(() => setStory(s => (s + 1) % 3), [])
   const dictate = useCallback(() => setNote(n => ({ idle: 'rec', rec: 'draft', draft: 'ok', ok: 'rec' })[n]), [])
@@ -48,13 +49,21 @@ function App() {
     return () => clearInterval(id)
   }, [note])
   useEffect(() => { if (note === 'rec' && typed >= t.noteText.length) setNote('draft') }, [note, typed, t])
+  useEffect(() => { if (note !== 'idle') play(note === 'ok' ? 'done' : 'mic') }, [note])
+  useEffect(() => { if (note === 'rec' && typed % 2 && !reduced) play('key') }, [note, typed])
   const written = note === 'idle' ? '' : note === 'rec' ? t.noteText.slice(0, typed) : t.noteText
   const done = useCallback(() => setSealed(true), [])
   return <>
     <div className="stage" aria-hidden="true">{ready && <Quiet><Suspense fallback={null}><Stage {...{ copy: t, lang, warn, press, step, story, hero: hero.trim(), note, timeline, reduced }} onWarn={showWarn} onSeal={seal} onSealed={done} onStep={next} onStory={turn} onNote={dictate} /></Suspense></Quiet>}</div>
     <header>
       <a href={shown.length ? '#work' : '#contract'}>{t.all}</a>
-      <button lang={t.otherLang} onClick={() => setLang(t.otherLang)}>{t.other}</button>
+      <div>
+        {canPlay && <button className="sound" aria-label={loud ? t.mute : t.unmute} onClick={() => { setSound(!loud); setLoud(!loud) }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path className="cone" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d={loud ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} /></svg>
+          <span>{loud ? t.mute : t.unmute}</span>
+        </button>}
+        <button lang={t.otherLang} onClick={() => setLang(t.otherLang)}>{t.other}</button>
+      </div>
     </header>
     <main ref={main}>
       <section className="hero"><div className="pin"><div className="copy row">

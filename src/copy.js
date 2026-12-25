@@ -3,7 +3,7 @@ export const EMAIL = 'mymonamh2004@gmail.com'
 export const LINKS = { contractCode: gh + 'that-alahd', marsad: gh + 'Marsad', hobka: 'https://stories.hobka.workers.dev/', contractVideo: 'https://youtu.be/5tygPeZeXeM', github: 'https://github.com/mymona-muhisen', linkedin: 'https://www.linkedin.com/in/mymona-muhisen-812384263' }
 export const COPY = {
   ar: {
-    title: 'ميمونة محيسن', other: 'English', otherLang: 'en', all: 'كل المشاريع',
+    title: 'ميمونة حسن محيسن', other: 'English', otherLang: 'en', all: 'كل المشاريع', unmute: 'شغّل الصوت', mute: 'اطفي الصوت',
     role: 'تطوير واجهات أمامية بـ React و TypeScript، من دمشق.',
     hint: 'انزل مع النقطة',
     nameH: 'النقطة إلها مكان',
@@ -35,7 +35,7 @@ export const COPY = {
       ['3. يحق للمؤجّر إنهاء العقد في أي', 'وقت من دون إشعار.'], ['4. يُحلّ أي خلاف بالتراضي أولاً.']], sign: 'الختم' },
   },
   en: {
-    title: 'Mymona Muhisen', other: 'العربية', otherLang: 'ar', all: 'All projects',
+    title: 'Mymona Hasan Muhisen', other: 'العربية', otherLang: 'ar', all: 'All projects', unmute: 'Turn sound on', mute: 'Turn sound off',
     role: 'Frontend development in React and TypeScript, from Damascus.',
     hint: 'Scroll with the dot',
     nameH: 'Every dot has its place',

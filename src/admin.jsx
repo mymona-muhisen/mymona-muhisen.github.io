@@ -29,7 +29,7 @@ function Form({ value, onSave, onCancel, busy }) {
 }
 
 function Admin() {
-  const [list, setList] = useState(null), [edit, setEdit] = useState(null), [msg, setMsg] = useState(null), [busy, setBusy] = useState(false)
+  const [list, setList] = useState(null), [edit, setEdit] = useState(null), [msg, setMsg] = useState(null), [busy, setBusy] = useState(false), [waiting, setWaiting] = useState(false), [sending, setSending] = useState(false)
   useEffect(() => { fetch('/api/projects').then(r => r.ok ? r.json() : Promise.reject()).then(setList).catch(() => setMsg({ bad: true, text: 'ما انفتحت المشاريع. تأكد إن السيرفر شغّال، وحدّث الصفحة.' })) }, [])
   const save = async (next, text, undo) => {
     setBusy(true)
@@ -39,11 +39,22 @@ function Admin() {
       setList(await r.json()); setMsg({ text, undo }); return true
     } catch { setMsg({ bad: true, text: 'ما انحفظ التعديل. تأكد إن السيرفر شغّال، وجرّب مرة تانية.' }); return false } finally { setBusy(false) }
   }
+  // Does the list here differ from the one on GitHub?
+  useEffect(() => { if (list) fetch('/api/publish').then(r => r.json()).then(r => setWaiting(!!r.waiting)).catch(() => {}) }, [list])
+  const publish = async () => {
+    setBusy(true); setSending(true); setMsg(null)
+    try {
+      const r = await fetch('/api/publish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+      if (!r.ok) throw 0
+      setWaiting((await r.json()).waiting); setMsg({ text: 'انبعتت التعديلات. بتظهر للناس بعد دقيقة أو دقيقتين.' })
+    } catch { setMsg({ bad: true, text: 'ما انتشرت التعديلات، بس محفوظة هون. تأكد من الإنترنت ومن تسجيل دخولك لـ GitHub، وجرّب مرة تانية.' }) } finally { setBusy(false); setSending(false) }
+  }
   const put = async p => { const isNew = edit === 'new'; if (await save(isNew ? [...list, { ...p, id: 'p' + Date.now() }] : list.map(x => x.id === p.id ? p : x), isNew ? 'انضاف المشروع.' : 'انحفظ التعديل.')) setEdit(null) }
   const move = (n, d) => { const next = [...list]; [next[n], next[n + d]] = [next[n + d], next[n]]; save(next, 'تغيّر الترتيب.') }
   return <main>
     <div className="top"><h1>إدارة المشاريع</h1><a href="/#work" target="_blank" rel="noreferrer">شوف الموقع</a></div>
-    <p className="note">هالصفحة لقسم «باقي المشاريع» بس. بتشتغل على هالكمبيوتر، وما بتنشر مع الموقع: بعد أي تعديل لازم ينعاد نشر الموقع ليشوفه الناس.</p>
+    <p className="note">هالصفحة لقسم «باقي المشاريع» بس. عدّل على راحتك: ما بيتغيّر شي عند الناس قبل ما تكبس «انشر التعديلات».</p>
+    {(waiting || sending) && <div className="publish"><p>{sending ? 'عم تنبعت التعديلات…' : 'عندك تعديلات لسا ما شافها الناس.'}</p><button className="main" disabled={busy} onClick={publish}>انشر التعديلات</button></div>}
     <div className={'msg' + (msg?.bad ? ' bad' : '')} role="status">{msg && <>{msg.text}{msg.undo && <button disabled={busy} onClick={() => save(msg.undo, 'رجع المشروع.')}>تراجع</button>}</>}</div>
     {list && <>
       {!list.length && <p>ما في مشاريع. ضيف أول مشروع ليظهر القسم بالموقع.</p>}

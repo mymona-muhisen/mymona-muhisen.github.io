@@ -1,4 +1,4 @@
-# Mymona Muhisen
+# Mymona Hasan Muhisen
 
 Portfolio in Arabic and English: https://mymona-muhisen.github.io
 
